@@ -26,8 +26,21 @@ logger = logging.getLogger(__name__)
 
 class AuthMiddleware(BaseHTTPMiddleware):
     """账户鉴权中间件"""
+    
+
+    # 定义不需要鉴权的路径前缀或完整路径
+    EXCLUDE_PATHS = {
+        "/docs",
+        "/redoc",
+        "/openapi.json",
+        "/favicon.ico",  # 可选
+    }
+
 
     async def dispatch(self, request: Request, call_next):
+        # ✅ 跳过不需要鉴权的路径
+        if request.url.path in self.EXCLUDE_PATHS:
+            return await call_next(request)
         # 获取账户ID
         account_id = request.headers.get("X-Account-Id")
         faas_instance_name = request.headers.get("x-faas-instance-name")
@@ -35,9 +48,13 @@ class AuthMiddleware(BaseHTTPMiddleware):
 
         # 检查是否提供了账户ID
         if not account_id:
-            return wrap_error_response(
-                code=401,
-                message="账户ID不存在，鉴权失败",
+            return JSONResponse(
+                content=wrap_error_response(
+                    code=401,
+                    message="账户ID不存在，鉴权失败",
+                ),
+                status_code=500,
+                media_type="application/json",
             )
 
         # 将账户ID绑定到请求状态中

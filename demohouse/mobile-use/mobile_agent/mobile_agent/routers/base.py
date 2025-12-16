@@ -14,7 +14,7 @@
 """
 
 from fastapi import FastAPI
-from mobile_agent.routers import session, agent
+from mobile_agent.routers import direct_connect, session, agent
 
 
 def register_routers(app: FastAPI):
@@ -29,3 +29,4 @@ def register_routers(app: FastAPI):
 
     # 注册智能代理相关路由
     app.include_router(agent.router)
+    app.include_router(direct_connect.router)

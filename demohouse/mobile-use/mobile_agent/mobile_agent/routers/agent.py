@@ -14,6 +14,7 @@ import uuid
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 import logging
+from mobile_agent.agent.mock_agent import MockMobileUseAgent
 from mobile_agent.exception.sse import SSEException
 from mobile_agent.agent.graph.sse_output import (
     format_sse,
@@ -25,6 +26,7 @@ from mobile_agent.middleware.middleware import APIException
 from mobile_agent.service.session.manager import session_manager
 import langgraph.errors
 from pydantic import BaseModel, Field
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -125,7 +127,11 @@ async def agent_stream(request: Request, body: AgentStreamRequest):
         if session.account_id != account_id:
             raise APIException(code=403, message="当前会话不匹配")
 
-        agent = MobileUseAgent()
+
+        if os.environ.get("MOCK_AGENT", "False") == "True":
+            agent = MockMobileUseAgent()
+        else:
+            agent = MobileUseAgent()
         logger.info(
             f"初始化agent: {thread_id} {session.chat_thread_id} {session.pod_id}, {session.product_id}"
         )

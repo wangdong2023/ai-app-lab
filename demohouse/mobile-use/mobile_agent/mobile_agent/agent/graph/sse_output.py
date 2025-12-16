@@ -38,7 +38,6 @@ def stream_messages(update, is_stream: bool, task_id: str):
         # 直接返回已经格式化好的SSE消息
         yield update
         return
-
     eventType = update[0]
     if eventType == "custom":
         yield update[1]
