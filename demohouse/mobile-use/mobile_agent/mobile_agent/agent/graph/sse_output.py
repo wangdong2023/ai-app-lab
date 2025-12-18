@@ -32,6 +32,7 @@ def format_sse(data: dict | BaseModel | None = None, **kwargs) -> str:
     return f"data: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
+# not a good design here / mix output formath with calculation logic
 def stream_messages(update, is_stream: bool, task_id: str):
     # 处理字符串类型的消息（GUI代理返回的SSE格式消息）
     if isinstance(update, str) and update.startswith("data: "):

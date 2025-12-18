@@ -40,3 +40,4 @@ debug-mcp.sh
 /bin
 /mcp-server/
 mobile-agent*.zip
+.env copy

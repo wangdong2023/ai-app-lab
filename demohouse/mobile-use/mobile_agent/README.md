@@ -91,4 +91,3 @@ Mobile device operations supported through Mobile Use MCP:
 | `mobile:close_app` | Close application | `package_name` |
 | `mobile:launch_app` | Launch application | `package_name` |
 | `mobile:list_apps` | List installed applications | - |
-

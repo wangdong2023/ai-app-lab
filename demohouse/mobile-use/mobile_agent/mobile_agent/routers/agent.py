@@ -43,6 +43,7 @@ async def stream_generator(
     is_stream: bool,
     message: str,
     thread_id: str,
+    auto_close = True
 ):
     try:
         session = session_manager.get_thread_state(thread_id)
@@ -86,7 +87,8 @@ async def stream_generator(
         agent.logger.error(f"run error: {e}")
         raise e
     finally:
-        await agent.aclose()
+        if auto_close:
+            await agent.aclose()
 
 
 class AgentStreamRequest(BaseModel):

@@ -34,6 +34,8 @@ class AuthMiddleware(BaseHTTPMiddleware):
         "/redoc",
         "/openapi.json",
         "/favicon.ico",  # 可选
+        "/mobile-use/api/v1/direct/query",
+        "/mobile-use/api/v1/direct/get_info"
     }
 
 

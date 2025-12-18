@@ -9,6 +9,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -19,13 +20,23 @@ from mobile_agent.middleware.middleware import (
 )
 from mobile_agent.config.settings import settings
 from mobile_agent.routers.base import register_routers
+from mobile_agent.routers.direct_connect import init_global
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # init
+    await init_global()
+    yield
+    # do nothing
+    print("closed")
 
 # 创建FastAPI应用
 app = FastAPI(
     title=settings.app_name,
     description="HTTP Server for Mobile Agent",
     version=settings.app_version,
+    lifespan=lifespan
 )
 
 # Enable CORS
