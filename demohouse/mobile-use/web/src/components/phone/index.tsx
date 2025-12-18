@@ -23,7 +23,12 @@ enum PhoneState {
   Error = 'error',
 }
 
-const Phone = () => {
+interface PhoneProps {
+  screenRotation?: 'portrait' | 'landscape'; // 可选：受控模式
+  // onScreenRotationChange?: (rotation: 'portrait' | 'landscape') => void; // 方向变更回调
+}
+
+const Phone = ({screenRotation: externalScreenRotation}: PhoneProps) => {
   const [podId] = useAtom(PodIdAtom);
   const [vePhone] = useAtom(VePhoneAtom);
   const [state, setState] = useState(PhoneState.Init);
@@ -33,7 +38,7 @@ const Phone = () => {
   const width = sessionData?.pod?.size?.width || 720;
   const height = sessionData?.pod?.size?.height || 1520;
 
-  const [screenRotation, setScreenRotation] = useState('portrait');
+  const [screenRotation, setScreenRotation] = useState(externalScreenRotation === undefined ? 'portrait': externalScreenRotation);
 
   useEffect(() => {
     if (vePhone && podId) {
@@ -50,6 +55,11 @@ const Phone = () => {
       vePhone.on(VePhoneClient.VePhoneEvent.StartSuccess, () => {
         console.log('vephone start success');
         setState(PhoneState.Ready);
+        vePhone.vePhoneSDK.setRemoteLocationMock({
+          latitude: 31.703076,
+          longitude: 117.27643
+        });
+        console.log("Setted location");
       });
       vePhone.on(VePhoneClient.VePhoneEvent.Stop, () => {
         console.log('vephone stop');
@@ -67,75 +77,37 @@ const Phone = () => {
     }
   }, [vePhone]);
 
+  // useEffect(() => {
+  //   if (vePhone) {
+  //     return vePhone.onWithDisposer('on-screen-rotation', (params: any) => {
+  //       console.log('on-screen-rotation', params);
+  //       if (params.appOriginDirection === 'portrait') {
+  //         setScreenRotation('portrait');
+  //       } else {
+  //         setScreenRotation('landscape');
+  //       }
+  //     });
+  //   }
+  // }, [vePhone]);
+
   useEffect(() => {
-    if (vePhone) {
-      return vePhone.onWithDisposer('on-screen-rotation', (params: any) => {
-        console.log('on-screen-rotation', params);
-        if (params.appOriginDirection === 'portrait') {
-          setScreenRotation('portrait');
-        } else {
-          setScreenRotation('landscape');
-        }
-      });
+    if (externalScreenRotation !== undefined) {
+      console.log("external: " + externalScreenRotation);
+      setScreenRotation(externalScreenRotation);
+      console.log("interal: " + screenRotation);
     }
-  }, [vePhone]);
+  }, [externalScreenRotation, vePhone]);
 
   return (
-    <div
-      className="gap-2 self-stretch flex flex-col justify-center items-center overflow-hidden flex-1"
-      style={{
-        maxHeight: width / height < 9 / 16 ? '600px' : '500px',
-      }}
-    >
+          // className="gap-2 self-stretch flex flex-col justify-center items-center overflow-hidden flex-1"
       <div
-        className={cn(
-          'bg-[#d8e6fd] rounded-[16px] overflow-hidden border-[6px] border-black relative',
-          state !== PhoneState.Ready &&
-            "before:content-[''] before:absolute before:top-0 before:left-1/2 before:-translate-x-1/2 before:w-20 before:h-6 before:bg-black before:rounded-b-xl before:z-10",
-        )}
-        style={
-          screenRotation === 'portrait'
-            ? {
-                flex: 1,
-              }
-            : {
-                width: '100%',
-              }
-        }
-      >
-        {(state === PhoneState.Init || state === PhoneState.Loading) && (
-          <div className="w-full h-full bg-black/50 flex items-center justify-center">
-            <div className="w-12 h-12 rounded-full border-4 border-white border-t-transparent animate-spin" />
-          </div>
-        )}
-        {state === PhoneState.Error && (
-          <div className="absolute top-0 left-0 z-10 w-full h-full bg-black/50 flex flex-col items-center justify-center gap-2">
-            <div className="text-white">云手机初始化失败</div>
-            <div className="bg-black rounded-md p-2 text-white">
-              <span>错误码：{error?.errorCode}</span>
-            </div>
-            <Button
-              variant="outline"
-              onClick={() => {
-                if (vePhone) {
-                  vePhone.refresh();
-                }
-              }}
-            >
-              重试
-            </Button>
-          </div>
-        )}
-
-        <div
-          id={DOM_ID}
-          className={cn('max-h-[720px] w-full h-full relative')}
-          style={{
-            aspectRatio: screenRotation === 'portrait' ? `${width} / ${height}` : `${height} / ${width}`,
-          }}
-        ></div>
-      </div>
-    </div>
+        id={DOM_ID}
+        className={cn('w-full h-full relative')}
+        style={{
+          // aspectRatio: screenRotation === 'portrait' ? `${width} / ${height}` : `${height} / ${width}`,
+          aspectRatio: `${height} / ${width}`,
+        }}
+      ></div>
   );
 };
 

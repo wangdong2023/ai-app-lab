@@ -44,7 +44,7 @@ class VePhoneClient extends EventEmitter {
     }
     | undefined;
   private stsToken: STSToken | undefined;
-  private vePhoneSDK: any | null = null;
+  public vePhoneSDK: any | null = null;
   private accountId: string | undefined;
   static VePhoneEvent = {
     Starting: 'starting',

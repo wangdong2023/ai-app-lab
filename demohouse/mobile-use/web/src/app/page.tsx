@@ -120,6 +120,7 @@ function WelcomePageContent() {
 
     try {
       const data = await createSession(values.productId, values.podId);
+      // const data = await createSession("1998623978951806976", "7582097132279126790");
       if (!data) {
         return;
       }

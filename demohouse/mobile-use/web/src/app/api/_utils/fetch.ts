@@ -30,11 +30,15 @@ export async function fetchServer(
     'Authorization': `Bearer ${middlewareResult.authToken}`
   }
 
+  console.log(body);
+
   const response = await fetch(target, {
     method,
     body: JSON.stringify(body),
     headers,
   });
+
+  console.log(response);
 
   if (!response.ok) {
     const errorText = await response.text();
