@@ -17,7 +17,7 @@ const target = url.resolve(process.env.CLOUD_AGENT_BASE_URL || "", 'api/v1/direc
 
 // 处理创建会话的请求
 const _post: ApiHandler = async (request: Request, middlewareResult) => {
-  let query = await request.json();
+  const query = await request.json();
   const response = await fetchServer(
     target,
     middlewareResult,

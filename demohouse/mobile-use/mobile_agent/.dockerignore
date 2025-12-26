@@ -1,0 +1,14 @@
+.env
+.env.local
+.git
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+build/
+dist/
+.coverage
+.pytest_cache

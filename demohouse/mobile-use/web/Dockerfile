@@ -6,11 +6,8 @@ WORKDIR /app
 
 # 安装依赖阶段（利用缓存加速构建）
 FROM base AS deps
-COPY package.json yarn.lock* pnpm-lock.yaml* ./
-# 根据你使用的包管理器取消注释对应行：
-RUN if [ -f yarn.lock ]; then yarn install --frozen-lockfile; \
-    elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm install --frozen-lockfile; \
-    else npm ci; fi
+COPY package.json package-lock.json ./
+RUN npm ci
 
 # 构建阶段
 FROM base AS builder
