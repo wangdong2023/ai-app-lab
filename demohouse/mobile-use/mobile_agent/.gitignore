@@ -41,3 +41,4 @@ debug-mcp.sh
 /mcp-server/
 mobile-agent*.zip
 .env copy
+.ipynb_checkpoints
