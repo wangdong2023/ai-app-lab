@@ -27,7 +27,7 @@ class GlobalSession:
     def __init__(self):
         self.thread_id = str(uuid.uuid4())
         self.session_data = {}
-        self.messages = []
+        # self.messages = []
         self.queue = asyncio.Queue()
 
     async def connect(self):
@@ -58,8 +58,8 @@ class GlobalSession:
         }
 
         logger.info(
-                    f"初始化agent: {thread_id} {session.chat_thread_id} {session.pod_id}, {session.product_id}"
-                )
+            f"初始化agent: {thread_id} {session.chat_thread_id} {session.pod_id}, {session.product_id}"
+        )
 
         self.agent = MobileUseAgent()
         await self.agent.initialize(
@@ -72,21 +72,23 @@ class GlobalSession:
         )
 
     async def query(self, query: str):
-        self.messages.append({"user": query})
-        await self.queue.put("data " + json.dumps({"user": query}))
+        # self.messages.append({"user": query})
         task_id = str(uuid.uuid4())
+        await self.queue.put("data: " + json.dumps({"user": query, "task_id": task_id}))
+        
         logger.info(f"Started task {task_id} for {query}")
 
         session_manager.set_sse_connection(self.thread_id) # 开始任务
 
         async for chunk in stream_generator(task_id, self.agent, True, query, self.thread_id, auto_close=False):
             await self.queue.put(chunk)
-            self.messages.append(chunk)
+            # self.messages.append(chunk)
         logger.info(f"Task completed")
+        await self.queue.put("data: " + json.dumps({"finished": True, "task_id": task_id}))
         session_manager.stop_sse_connection(self.thread_id) # 复用打断标记来标记结束
 
-    async def clear_message(self):
-        self.messages.clear()
+    # async def clear_message(self):
+    #     self.messages.clear()
 
     async def stream(self):
         while True:
@@ -154,6 +156,7 @@ async def query(request: Request, body: DirectQueryRequest):
     session = session_manager.get_thread_state(global_session.thread_id)
     if body.query in CANCEL_COMMAND: # cancel
         session_manager.stop_sse_connection(global_session.thread_id)
+        await global_session.queue.put("data: " + json.dumps({"canceled": True}))
         logger.info(f"取消任务")
         return {"data": "任务已取消"}
     else:

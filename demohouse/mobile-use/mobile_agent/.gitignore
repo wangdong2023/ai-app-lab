@@ -33,8 +33,6 @@ htmlcov/
 .idea/
 .vscode/
 logs/
-
-
 mcp.json
 debug-mcp.sh
 /bin
