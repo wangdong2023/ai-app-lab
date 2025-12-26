@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  nextjs:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - ${PWD}/.env.node
+    depends_on:
+      - python
+    networks:
+      - app-network
+
+  python:
+    build:
+      context: ./mobile_agent
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    # 挂载外部 .env.python 到容器内 /app/.env
+    env_file:
+      - ${PWD}/.env.python  # 关键：挂载 env 文件
+    depends_on:
+      - go
+    networks:
+      - app-network
+
+  go:
+    build:
+      context: ./mobile_use_mcp
+      dockerfile: Dockerfile
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

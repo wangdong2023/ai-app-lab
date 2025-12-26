@@ -1,4 +1,5 @@
 // hooks/useWebSocket.ts
+// not used currently --- IGNORE ---
 import { useEffect, useRef, useCallback, useState } from 'react';
 
 // ====== 全局 WebSocket 单例管理（模块级） ======

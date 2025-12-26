@@ -111,6 +111,8 @@ router = APIRouter(
 
 @router.post("/get_info")
 async def getPodInfo():
+    if not session_manager.has_thread(global_session.thread_id):
+        await global_session.connect()
     return global_session.session_data
 
 

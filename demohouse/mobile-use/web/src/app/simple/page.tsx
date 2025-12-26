@@ -28,7 +28,6 @@ import backgroundImage from '@/assets/background.png';
 import { SessionResponse } from '@/types';
 import { buildUrlWithToken } from '@/lib/utils';
 import useConnectAPI from '@/hooks/useConnectApi';
-import ChatPanelWs from '@/components/chat/ChatPanelWs';
 
 function ChatPageContent() {
   useCloudAgentInit();

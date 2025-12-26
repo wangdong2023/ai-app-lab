@@ -26,7 +26,7 @@ WORKDIR /root/
 COPY --from=builder /app/mobile_use_mcp .
 
 # 暴露端口（文档用途，非强制）
-EXPOSE 8888
+EXPOSE 8901
 
 # 启动命令
-CMD ["./mobile_use_mcp", "-t", "sse", "-p", "8888"]
+CMD ["./mobile_use_mcp", "-t", "streamable-http", "-p", "8901"]
